@@ -185,40 +185,54 @@
   .imageChoices small{font:12px/1.4 var(--ui);letter-spacing:0;color:#c0cde1}
   .imageChoices svg{height:30px;width:30px;margin-bottom:3px;stroke-width:1.15}
   #cardView{text-align:center}
-  #composer.showCard{padding:20px 24px}
+  #composer.showCard{padding:16px 24px 12px}
   .showCard .seal{display:none}
-  .showCard #giftTitle{font-size:20px;margin:0 0 16px}
+  .showCard #giftTitle{font-size:20px;margin:0 0 12px}
   .cardPaper{
-    position:relative;margin:0 auto;aspect-ratio:9/16;width:min(100%,300px,30vh);
-    width:min(100%,310px,31dvh);border-radius:7px;background:#060d1b;
+    position:relative;margin:0 auto;aspect-ratio:9/16;width:min(100%,340px,35vh);
+    width:min(100%,340px,35dvh,calc((100dvh - 300px)*.5625));
+    border-radius:7px;background:#060d1b;
     overflow:hidden;box-shadow:0 0 0 1px #eec68059,0 6px 20px #0004
   }
   #cardPreview{display:block;width:100%;height:100%;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
   #cardBusy{position:absolute;inset:40% 0 auto;color:#ffe2ad;font:14px/1.7 var(--ui)}
-  #cardView .actionsRow{margin:12px 0 8px}
+  #cardView .actionsRow{margin:12px 0 4px}
   #cardView .action{text-decoration:none;cursor:pointer}
-  #cardView .note{margin:10px auto}
-  #qrOptions{display:flex;border-bottom:1px solid #fff2;margin:9px auto 0}
-  #qrOptions button{flex:1;border:none;border-radius:0;background:none;color:#c7d3e9;font:14px var(--ui)}
+  #cardNote{margin:0;text-wrap:balance}
+  #cardNote:not(:empty){margin-top:8px}
+  #qrOptions{display:flex;border-bottom:1px solid #fff2;margin:7px auto 0}
+  #qrOptions button{flex:1 1 auto;width:auto;white-space:nowrap;border:none;border-radius:0;background:none;color:#c7d3e9;font:14px var(--ui)}
   #qrOptions button[aria-pressed=true]{color:#ffe2ac;box-shadow:inset 0 -2px #efc07a}
-  #cardNote{min-height:1.6em;text-wrap:balance}
   #backToShare{padding:6px 10px}
   @media(max-height:680px){
-    #composer.showCard{padding:14px 18px}
+    #composer.showCard{padding:14px 18px 10px}
     .showCard #giftTitle{margin:0 0 10px}
     .imageChoices{margin:10px 0}
     .imageChoices button{padding:8px 0;gap:2px}
     .imageChoices svg{height:24px}
-    #cardView .note{margin:6px auto}
-    .cardPaper{width:min(100%,max(135px,calc((100dvh - 316px)*.5625)))}
+    .cardPaper{width:min(100%,max(128px,calc((100dvh - 268px)*.5625)))}
+  }
+  @media(max-width:559px) and (max-height:575px){
+    #composer.showCard{padding:10px 14px 8px;max-height:calc(100dvh - max(16px,env(safe-area-inset-top) + env(safe-area-inset-bottom)))}
+    #cardView .actionsRow{margin:10px 0 2px}
+    .cardPaper{width:min(100%,max(128px,calc((100dvh - 236px)*.5625)))}
   }
   @media(min-width:560px) and (max-height:540px){
+    #composer.showCard{width:min(660px,90%);max-height:calc(100% - 16px)}
     #cardView{display:grid;grid-template-columns:minmax(126px,30%) 1fr;column-gap:20px;align-items:center}
-    .cardPaper{width:min(100%,40vh)}
+    .cardPaper{width:min(100%,calc((100vh - 88px)*.5625))}
     .imageChoices{margin:6px auto}
     .imageChoices button{padding:6px;font-size:14px}
     .imageChoices svg{display:none}
   }
+  #composer.showCard.expanded{
+    width:100%;height:100%;height:100dvh;max-width:none;max-height:none;
+    padding:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border:0;border-radius:0;background:#030b1b;overflow:hidden
+  }
+  .expanded #closeGift,.expanded #giftTitle,.expanded #cardTools{display:none}
+  .expanded #cardView,.expanded .cardPaper{display:block;width:100%;height:100%;border-radius:0;box-shadow:none}
+  .expanded #cardPreview{object-fit:contain;cursor:zoom-out;outline:none}
   .notice{color:#ffd495}
   #shareNote{margin:10px auto 14px}
   #toast{position:absolute;top:11%;max-width:95%;white-space:normal;width:max-content;padding:.75em 1.15em;border-radius:12px;background:#061429ed;border:1px solid #ffda8e5c}
@@ -383,19 +397,21 @@
     </section>
     <section id="cardView" hidden>
       <div class="cardPaper">
-        <img id="cardPreview" hidden alt="">
+        <img id="cardPreview" hidden alt="" tabindex="-1">
         <span id="cardBusy" role="status">正在绘制烟花…</span>
       </div>
-      <div>
+      <div id="cardTools">
         <div id="qrOptions" role="group" aria-label="海报二维码">
-          <button data-qr="home">首页码</button>
-          <button data-qr="gift">专属码</button>
-          <button data-qr="none">不带码</button>
+          <button data-qr="home">分享到朋友圈</button>
+          <button data-qr="gift">私发给 TA</button>
+          <button data-qr="none">纯图收藏</button>
         </div>
         <p class="note" id="cardNote" role="status"></p>
         <div class="actionsRow">
           <a class="action primary" id="saveCard" download hidden>保存图片</a>
           <button class="action" id="sendCard" hidden>分享图片</button>
+          <button class="action primary" id="expandCard" hidden>查看大图</button>
+          <button class="action" id="copyCardLink" aria-live="polite" hidden>复制专属链接</button>
         </div>
         <button id="backToShare" class="textBtn">返回分享</button>
       </div>
@@ -917,6 +933,7 @@ function poster(){
 // line breaks intact, and the fragment isn't sent with the HTTP request.
 const composer=$('composer'), toField=$('giftTo'), messageField=$('giftMessage'), fromField=$('giftFrom');
 const isWeb=['https:','http:'].includes(location.protocol);
+const inWeChat=/MicroMessenger/i.test(navigator.userAgent);
 let gift=null, draft=null, preview=null, draftKind='', nameArt=null, openedAt=-10;
 const isOpen=()=>document.body.dataset.gift==='letter';
 
@@ -964,18 +981,29 @@ function updateLink(){
 }
 $('siteUrl').addEventListener('input',updateLink);
 $('giftLink').addEventListener('click',e=>e.currentTarget.select());
-$('copyGift').addEventListener('click',async()=>{
+async function copyGiftLink(){
+  const id=renderId;
   const field=$('giftLink');
   let copied=false;
   try{
     await navigator.clipboard.writeText(field.value);
+    if(id!==renderId)return;
     copied=true;
   }catch{
+    if(id!==renderId)return;
+    // The selection fallback needs a visible text field.
+    if(!cardView.hidden){leaveCard();showResult()}
     field.focus();field.select();field.setSelectionRange(0,field.value.length);
     try{copied=document.execCommand('copy')}catch{}
   }
+  if(!cardView.hidden){
+    $('copyCardLink').textContent='链接已复制';
+    return;
+  }
   $('shareNote').textContent=copied ? '已复制，粘贴给朋友就能送出烟花。' : '已选中完整链接，请长按或使用复制快捷键。';
-});
+}
+$('copyGift').addEventListener('click',copyGiftLink);
+$('copyCardLink').addEventListener('click',copyGiftLink);
 $('shareGift').addEventListener('click',async()=>{
   try{
     await navigator.share({title:'2027 新年快乐',text:draft[0]+'，送你一场新年烟花。',url:$('giftLink').value});
@@ -1112,9 +1140,11 @@ function paintCard(c,invite,mode,link){
   qr.addData(link,'Byte');qr.make();
   const count=qr.getModuleCount();
   // Four white modules on all sides and integer pixels per module.
-  const cell=floor((mode==='home' ? 310 : 428)/(count+8));
+  // Give private codes more room to survive screenshot scaling in WeChat.
+  const limit=mode==='home' ? 310 : (inWeChat ? 468 : 428);
+  const cell=floor(limit/(count+8));
   if(cell<3)throw Error('网址过长，二维码难以识别。请改用较短的网页地址或缩短祝福。');
-  const size=(count+8)*cell, left=floor((1080-size)/2), top=floor(1598-size/2);
+  const size=(count+8)*cell, left=floor((1080-size)/2), top=floor(min(1598-size/2,1812-size));
   c.strokeStyle='#f4d18cd0';c.lineWidth=2;c.strokeRect(left-8,top-8,size+16,size+16);
   c.fillStyle='#fffaf0';c.fillRect(left,top,size,size);
   c.fillStyle='#050f22';
@@ -1128,8 +1158,34 @@ function paintCard(c,invite,mode,link){
 
 const cardView=$('cardView'), cardImage=$('cardPreview'), saveCard=$('saveCard');
 let printSky=null, cardURL='', shareFile=null, renderId=0;
+function setExpanded(open){
+  composer.classList.toggle('expanded',open);
+  composer.scrollTop=0;
+  (open ? cardImage : $('expandCard')).focus({preventScroll:true});
+}
+$('expandCard').addEventListener('click',()=>setExpanded(true));
+// Leave the native long-press menu alone, including a possible click after it.
+let heldImage=false;
+cardImage.addEventListener('pointerdown',()=>{heldImage=false});
+cardImage.addEventListener('contextmenu',()=>{heldImage=true});
+cardImage.addEventListener('click',()=>{
+  if(!heldImage&&composer.classList.contains('expanded'))setExpanded(false);
+});
+composer.addEventListener('cancel',e=>{
+  if(composer.classList.contains('expanded')){e.preventDefault();setExpanded(false)}
+});
+cardImage.addEventListener('keydown',e=>{
+  if(composer.classList.contains('expanded')&&['Enter',' ','Escape'].includes(e.key)){
+    e.preventDefault();setExpanded(false);
+  }
+});
 function clearCard(){
   renderId++;
+  composer.classList.remove('expanded');
+  cardImage.onload=cardImage.onerror=null;
+  $('expandCard').hidden=$('copyCardLink').hidden=true;
+  $('cardNote').textContent='';
+  $('copyCardLink').textContent='复制专属链接';
   if(cardURL)URL.revokeObjectURL(cardURL);
   cardURL='';shareFile=null;
   cardImage.removeAttribute('src');saveCard.removeAttribute('href');
@@ -1156,14 +1212,10 @@ function showCard(invite,mode){
   $('qrOptions').hidden=invite||!url;
   for(const b of $('qrOptions').children)b.setAttribute('aria-pressed',String(b.dataset.qr===mode));
   $('cardBusy').textContent='正在绘制烟花…';$('cardBusy').hidden=false;
-  const note=$('cardNote');
-  note.textContent=invite ? '扫码可见祝福和署名，建议私发。' :
-    mode==='home' ? '图上可见祝福和署名，扫码进入首页。' :
-    mode==='gift' ? '扫码收专属祝福，建议私发。' : '图片含祝福和署名，无二维码。';
   composer.scrollTop=0;
   const failed=message=>{
     $('cardBusy').textContent='图片未生成';
-    note.textContent=message||'暂时无法生成图片，请返回重试或复制链接。';
+    $('cardNote').textContent=message||'暂时无法生成图片，请返回重试或复制链接。';
   };
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     if(id!==renderId)return;
@@ -1172,16 +1224,30 @@ function showCard(invite,mode){
       const image=surface(cardSize.W,cardSize.H);
       image.drawImage(printSky,0,0);
       paintCard(image,invite,mode,mode==='home' ? url.split('#')[0] : url);
+      cardImage.alt=invite ? '送给'+draft[0]+'的烟花邀请函' : '送给'+draft[0]+'的新年祝福海报';
+      if(inWeChat){
+        // WeChat's native viewer may not resolve a WebView-local blob URL.
+        // Keep the full-size image inline so no private card is uploaded.
+        const src=image.canvas.toDataURL('image/jpeg',.94);
+        if(!src.startsWith('data:image/')){failed();return}
+        cardImage.onload=()=>{
+          if(id!==renderId)return;
+          $('cardBusy').hidden=true;
+          cardImage.hidden=$('expandCard').hidden=false;
+          $('copyCardLink').hidden=mode!=='gift';
+        };
+        cardImage.onerror=()=>{if(id===renderId)failed()};
+        cardImage.src=src;
+        return;
+      }
       image.canvas.toBlob(blob=>{
         if(id!==renderId)return;
         if(!blob){failed();return}
         const filename=invite ? '2027-烟花邀请函.png' : '2027-新年祝福海报.png';
         cardURL=URL.createObjectURL(blob);
         cardImage.src=cardURL;
-        cardImage.alt=invite ? '送给'+draft[0]+'的烟花邀请函' : '送给'+draft[0]+'的新年祝福海报';
         saveCard.href=cardURL;saveCard.download=filename;
         cardImage.hidden=saveCard.hidden=false;$('cardBusy').hidden=true;
-        if(matchMedia('(pointer:coarse)').matches)note.textContent+='长按图片可保存。';
         if(navigator.share&&navigator.canShare&&window.File){
           try{
             const file=new File([blob],filename,{type:'image/png'});
